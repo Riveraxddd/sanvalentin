@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Quieres ser mi San Valentín?</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#ff4e8b,#ff9acb);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+/* Pantalla pregunta */
+.pregunta-container{
+    text-align:center;
+    color:white;
+}
+
+.pregunta-container h1{
+    font-size:28px;
+}
+
+.btn{
+    margin:15px;
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.si{
+    background:white;
+    color:#ff0055;
+}
+
+.no{
+    background:#ff0055;
+    color:white;
+    position:absolute;
+}
+
+/* Contenido principal */
+#contenido{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    width:100%;
+    height:100vh;
+    overflow-y:auto;
+}
+
+/* Contador */
+.contador{
+    color:white;
+    margin-top:20px;
+    text-align:center;
+}
+
+/* Carrusel */
+.carousel-container{
+    position:relative;
+    width:95%;
+    max-width:600px;
+    height:70vh;
+    max-height:500px;
+    overflow:hidden;
+    border-radius:15px;
+    margin-top:10px;
+    background:black;
+}
+
+.slides{
+    position:relative;
+    width:100%;
+    height:100%;
+}
+
+.slides img{
+    position:absolute;
+    inset:0;
+    margin:auto;
+    max-width:100%;
+    max-height:100%;
+    width:auto;
+    height:auto;
+    object-fit:contain;
+    opacity:0;
+    transition:opacity 0.8s ease-in-out;
+}
+
+/* Botones carrusel */
+button.nav{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    background:rgba(255,0,85,0.8);
+    border:none;
+    color:white;
+    font-size:18px;
+    padding:8px 12px;
+    border-radius:50%;
+    cursor:pointer;
+}
+
+.prev{ left:5px; }
+.next{ right:5px; }
+
+/* Botón sorpresa */
+.sorpresa-btn{
+    margin:25px 0;
+    padding:10px 20px;
+    border-radius:25px;
+    border:none;
+    background:white;
+    color:#ff0055;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* Modal */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    width:90%;
+    max-width:350px;
+}
+
+input{
+    width:80%;
+    padding:8px;
+    margin-top:10px;
+}
+
+.error{
+    color:red;
+    margin-top:8px;
+}
+
+/* Corazones */
+.heart{
+    position:fixed;
+    color:white;
+    animation:float 6s linear infinite;
+}
+
+@keyframes float{
+    0%{ transform:translateY(100vh); opacity:1;}
+    100%{ transform:translateY(-10vh); opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- PREGUNTA -->
+<div class="pregunta-container" id="pregunta">
+    <h1>¿Quieres ser mi San Valentín?</h1>
+    <button class="btn si" onclick="aceptar()">Sí 💘</button>
+    <button class="btn no" id="btnNo">No 💔</button>
+</div>
+
+<!-- CONTENIDO -->
+<div id="contenido">
+    <h1 style="color:white;">Para el amor de mi vida</h1>
+    <div class="contador" id="contador"></div>
+
+    <div class="carousel-container" id="carouselContainer">
+        <div class="slides" id="slides"></div>
+        <button class="nav prev" onclick="cambiarSlide(-1)">❮</button>
+        <button class="nav next" onclick="cambiarSlide(1)">❯</button>
+    </div>
+
+    <button class="sorpresa-btn" onclick="pedirContraseña()">Abrir Carta</button>
+</div>
+
+<!-- Modal contraseña -->
+<div class="modal" id="modalPassword">
+    <div class="modal-content">
+        <h3>Ingresa la contraseña</h3>
+        <input type="password" id="passwordInput" placeholder="Contraseña">
+        <br><br>
+        <button onclick="verificarContraseña()">Entrar</button>
+        <div class="error" id="error"></div>
+    </div>
+</div>
+
+<!-- Carta -->
+<div class="modal" id="carta">
+    <div class="modal-content">
+        <h2>Para mi niña hermosa</h2>
+        <p>
+            Desde el 5 de septiembre de 2025 a la 1 de la tarde<br><br>
+            Cada momento que paso contigo es lo mejor que tengo, Eres la razón
+            por la que me esfuerzo cada día mas, Quiero darte todo lo que te mereces mi amor.
+            Gracias por permitime ser parte de tu vida, Por favor deja que siga siendolo.<br><br>
+            ❤️ Te amo muchoooo mi niña pechiosha ❤️
+        </p>
+        <button onclick="cerrarCarta()">Cerrar</button>
+    </div>
+</div>
+
+<script>
+
+/* Pregunta */
+function aceptar(){
+    document.getElementById("pregunta").style.display="none";
+    document.getElementById("contenido").style.display="flex";
+}
+
+/* Botón NO escapa */
+const btnNo = document.getElementById("btnNo");
+btnNo.addEventListener("mouseover", moverNo);
+btnNo.addEventListener("touchstart", moverNo);
+
+function moverNo(){
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 50);
+    btnNo.style.left = x + "px";
+    btnNo.style.top = y + "px";
+}
+
+/* Configuración */
+const fechaInicio = new Date("2025-09-05T13:00:00");
+const contraseñaCorrecta = "0509";
+
+/* Contador */
+function actualizarContador(){
+    const ahora = new Date();
+    const diff = ahora - fechaInicio;
+
+    const dias = Math.floor(diff/(1000*60*60*24));
+    const horas = Math.floor((diff/(1000*60*60))%24);
+    const minutos = Math.floor((diff/(1000*60))%60);
+    const segundos = Math.floor((diff/1000)%60);
+
+    document.getElementById("contador").textContent =
+        `Llevamos juntos: ${dias} días, ${horas}h ${minutos}m ${segundos}s 💕`;
+}
+setInterval(actualizarContador,1000);
+
+/* Carrusel UNA SOLA IMAGEN */
+const total = 14;
+const slides = document.getElementById("slides");
+let index = 0;
+const imagenes = [];
+
+for(let i=0;i<14;i++){
+    const img=document.createElement("img");
+    img.src=`imagenes/${i+1}.jpg`;
+    slides.appendChild(img);
+    imagenes.push(img);
+}
+
+function mostrarImagen(i){
+    imagenes.forEach(img => img.style.opacity = 0);
+    imagenes[i].style.opacity = 1;
+}
+
+function cambiarSlide(dir){
+    index+=dir;
+    if(index<0) index=total-1;
+    if(index>=total) index=0;
+    mostrarImagen(index);
+}
+
+mostrarImagen(index);
+setInterval(()=>cambiarSlide(1),4000);
+
+/* Swipe móvil */
+let startX=0;
+document.getElementById("carouselContainer")
+.addEventListener("touchstart",e=>{
+    startX=e.touches[0].clientX;
+});
+document.getElementById("carouselContainer")
+.addEventListener("touchend",e=>{
+    let endX=e.changedTouches[0].clientX;
+    if(startX-endX>50) cambiarSlide(1);
+    if(endX-startX>50) cambiarSlide(-1);
+});
+
+/* Contraseña */
+function pedirContraseña(){
+    document.getElementById("modalPassword").style.display="flex";
+}
+
+function verificarContraseña(){
+    const input=document.getElementById("passwordInput").value;
+    if(input===contraseñaCorrecta){
+        document.getElementById("modalPassword").style.display="none";
+        document.getElementById("carta").style.display="flex";
+        document.getElementById("error").textContent="";
+    }else{
+        document.getElementById("error").textContent="Contraseña incorrecta 💔";
+    }
+}
+
+function cerrarCarta(){
+    document.getElementById("carta").style.display="none";
+}
+
+/* Corazones */
+function crearCorazon(){
+    const heart=document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML="💖";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(Math.random()*20+10)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),6000);
+}
+setInterval(crearCorazon,600);
+
+</script>
+
+</body>
+</html>
